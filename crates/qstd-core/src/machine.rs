@@ -1,6 +1,8 @@
+use trait_aliases::trait_aliases;
+
 use crate::{
     aliases::{Array, Dyn, Size},
-    bits::Bit,
+    bits::{Bit, Immediate},
 };
 
 #[cfg(any(feature = "std", feature = "alloc"))]
@@ -12,7 +14,10 @@ pub trait Machine {
     type Bit: Bit;
 }
 
-pub type QubitMut<'i, M> = &'i mut <M as Machine>::Qubit;
+trait_aliases! {
+    #[trait_alias(Q)]
+    pub trait ImmediateMachine = Machine<Bit: Immediate>;
+}
 
 pub type Register<M, const N: Size> = Array<<M as Machine>::Qubit, N>;
 

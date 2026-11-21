@@ -14,12 +14,14 @@ categories = ["no-std", "no-std::no-alloc"]
 [dependencies.rand]
 workspace = true
 optional = true
+features = ["chacha"]
 
 [dependencies.trait-aliases]
 workspace = true
 
 [features]
-default = ["std", "rand"]
+default = ["std", "rand", "entropy"]
 rand = ["dep:rand"]
+entropy = ["rand/sys_rng"]
 std = []
 unsafe-assert = []

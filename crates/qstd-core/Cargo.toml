@@ -12,14 +12,14 @@ license.workspace = true
 [dependencies.trait-aliases]
 workspace = true
 
-[dependencies.qstd-brand]
+[dependencies.qstd-index]
 workspace = true
+optional = true
 
 [dependencies.qstd-num]
 workspace = true
-default-features = false
 
 [features]
 default = ["std"]
-std = ["qstd-num/std"]
-alloc = []
+std = ["qstd-num/std", "dep:qstd-index"]
+alloc = ["dep:qstd-index"]

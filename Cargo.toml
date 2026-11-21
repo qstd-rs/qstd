@@ -5,18 +5,32 @@ resolver = "3"
 [workspace.package]
 version = "0.1.0"
 authors = ["nekitdev <nekit@nekit.dev>"]
-rust-version = "1.99"
+rust-version = "1.100"
 edition = "2024"
 repository = "https://github.com/qstd-rs/qstd"
 license = "MIT"
 
+# examples
+
+[workspace.dependencies.anyhow]
+version = "1.0.104"
+default-features = false
+
+[workspace.dependencies.indicatif]
+version = "0.18.6"
+default-features = false
+
+# dependencies
+
 [workspace.dependencies.rand]
-version = "0.10.3"
+version = "0.10.4"
 default-features = false
 
 [workspace.dependencies.trait-aliases]
 version = "0.4.0"
 default-features = false
+
+# crates
 
 [workspace.dependencies.qstd-brand]
 version = "0.1.0"
@@ -27,6 +41,11 @@ path = "crates/qstd-brand"
 version = "0.1.0"
 default-features = false
 path = "crates/qstd-core"
+
+[workspace.dependencies.qstd-index]
+version = "0.1.0"
+default-features = false
+path = "crates/qstd-index"
 
 [workspace.dependencies.qstd-num]
 version = "0.1.0"
@@ -52,5 +71,29 @@ license.workspace = true
 categories = ["science::quantum-computing"]
 keywords = ["quantum", "quantum-computing", "qubit", "type-safe", "simulator"]
 
+[dependencies.qstd-brand]
+workspace = true
+
+[dependencies.qstd-num]
+workspace = true
+
 [dependencies.qstd-core]
 workspace = true
+
+[dependencies.qstd-state]
+workspace = true
+optional = true
+
+[dev-dependencies.anyhow]
+workspace = true
+features = ["std"]
+
+[dev-dependencies.indicatif]
+workspace = true
+features = ["unicode-width"]
+
+[features]
+default = ["std", "rand", "state"]
+std = ["qstd-num/std", "qstd-core/std"]
+rand = ["qstd-num/rand"]
+state = ["dep:qstd-state"]

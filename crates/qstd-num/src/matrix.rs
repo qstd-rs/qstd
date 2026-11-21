@@ -1,5 +1,5 @@
 use crate::{
-    complex::{Complex, one, zero},
+    complex::{Complex, complex_one, complex_zero},
     float::{DefaultFloat, Float},
 };
 
@@ -25,6 +25,8 @@ pub struct Matrix<F: Float = DefaultFloat> {
     pub c: Complex<F>,
     pub d: Complex<F>,
 }
+
+pub type DefaultMatrix = Matrix<DefaultFloat>;
 
 impl<F: Float> Matrix<F> {
     pub const fn new(a: Complex<F>, b: Complex<F>, c: Complex<F>, d: Complex<F>) -> Self {
@@ -64,5 +66,6 @@ impl<F: Float> Matrix<F> {
         *self = self.adjoint();
     }
 
-    pub const IDENTITY: Self = Self::new(one(), zero(), zero(), one());
+    pub const IDENTITY: Self =
+        Self::new(complex_one(), complex_zero(), complex_zero(), complex_one());
 }

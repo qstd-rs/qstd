@@ -1,24 +1,79 @@
+use std::alloc::{Allocator, Global};
+
 use qstd_brand::brands::{Brand, DefaultBrand};
-use qstd_core::{aliases::Size, machine::Machine};
+use qstd_core::{
+    aliases::Size,
+    machine::Machine,
+    rotations::Angles,
+    strictness::{DefaultStrictness, Strictness},
+};
 use qstd_num::{
-    complex::Complex,
+    complex::{Complex, one},
     float::{DefaultFloat, Float},
-    sample::Sample,
+    random::{Random, Sample},
 };
 
-use crate::qubits::Qubit;
+#[cfg(feature = "rand")]
+use qstd_num::random::DefaultRandom;
 
-#[derive(Debug)]
-pub struct StateVec<R: Sample<F>, B: Brand = DefaultBrand, F: Float = DefaultFloat> {
-    amplitudes: Vec<Complex<F>>,
-    count: Size,
+use crate::{qubits::Qubit, slots::Position};
+
+#[cfg(feature = "rand")]
+pub type Seed = u64;
+
+pub struct StateVec<
+    #[cfg(not(feature = "rand"))] R: Sample<F>,
+    #[cfg(feature = "rand")] R: Sample<F> = DefaultRandom,
+    B: Brand = DefaultBrand,
+    F: Float = DefaultFloat,
+    S: Strictness = DefaultStrictness,
+    A: Allocator = Global,
+> {
+    amplitudes: Vec<Complex<F>, A>,
+    positions: Vec<Position>,
+    random: R,
     brand: B,
-    sample: R,
+    strictness: S,
 }
 
-pub type DefaultStateVec = StateVec<DefaultBrand, DefaultFloat>;
+pub const OVERFLOW: &str = "capacity overflow";
 
-impl<R: Sample<F>, B: Brand, F: Float> Machine for StateVec<B, F> {
+impl<R: Random<F>, B: Brand, F: Float, S: Strictness, A: Allocator> StateVec<R, B, F, S, A> {
+    pub(crate) fn construct(
+        random: R,
+        brand: B,
+        strictness: S,
+        allocator: A,
+        capacity: Size,
+    ) -> Self {
+        let mut amplitudes = Vec::with_capacity_in(1 << capacity, allocator);
+        let positions = Vec::with_capacity(capacity);
+
+        amplitudes.push(one());
+
+        Self {
+            amplitudes,
+            positions,
+            random,
+            brand,
+            strictness,
+        }
+    }
+
+    pub const fn qubits(&self) -> Size {
+        self.amplitudes.len().trailing_zeros() as usize
+    }
+}
+
+impl<R: Random<F>, B: Brand, F: Float, S: Strictness, A: Allocator> Machine
+    for StateVec<R, B, F, S, A>
+{
     type Qubit = Qubit<B>;
     type Bit = bool;
+}
+
+impl<R: Random<F>, B: Brand, F: Float, S: Strictness, A: Allocator> Angles
+    for StateVec<R, B, F, S, A>
+{
+    type Float = F;
 }

@@ -60,19 +60,19 @@ impl<F: Float> fmt::Display for Complex<F> {
     }
 }
 
-pub const fn zero<F: Float>() -> Complex<F> {
+pub const fn complex_zero<F: Float>() -> Complex<F> {
     Complex::new(F::ZERO, F::ZERO)
 }
 
-pub const fn one<F: Float>() -> Complex<F> {
+pub const fn complex_one<F: Float>() -> Complex<F> {
     Complex::new(F::ONE, F::ZERO)
 }
 
-pub const fn i<F: Float>() -> Complex<F> {
+pub const fn complex_i<F: Float>() -> Complex<F> {
     Complex::new(F::ZERO, F::ONE)
 }
 
-pub const fn minus_i<F: Float>() -> Complex<F> {
+pub const fn complex_minus_i<F: Float>() -> Complex<F> {
     Complex::new(F::ZERO, F::NEGATIVE_ONE)
 }
 
@@ -136,10 +136,10 @@ impl<F: Float> Complex<F> {
         self.norm_squared().sqrt()
     }
 
-    pub const ZERO: Self = zero();
-    pub const ONE: Self = one();
-    pub const I: Self = i();
-    pub const MINUS_I: Self = minus_i();
+    pub const ZERO: Self = complex_zero();
+    pub const ONE: Self = complex_one();
+    pub const I: Self = complex_i();
+    pub const MINUS_I: Self = complex_minus_i();
 }
 
 impl<F: Float> Add for Complex<F> {

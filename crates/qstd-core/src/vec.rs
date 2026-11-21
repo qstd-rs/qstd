@@ -1,5 +1,7 @@
+use qstd_index::aliases::Index;
+
 use crate::{
-    aliases::{Dyn, Index, MeasureFn, Size},
+    aliases::{Dyn, MeasureFn, Size},
     bits::Bit,
 };
 

@@ -7,6 +7,7 @@ pub mod consts;
 pub mod float;
 pub mod matrix;
 pub mod prelude;
+pub mod probability;
+pub mod random;
 pub mod real;
-pub mod sample;
 pub mod tolerance;

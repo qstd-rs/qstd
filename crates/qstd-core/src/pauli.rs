@@ -1,9 +1,9 @@
-use crate::machine::{Machine, QubitMut};
+use crate::machine::Machine;
 
 pub trait Pauli: Machine {
-    fn x(&mut self, qubit: QubitMut<'_, Self>);
+    fn x(&mut self, qubit: &mut Self::Qubit);
 
-    fn y(&mut self, qubit: QubitMut<'_, Self>);
+    fn y(&mut self, qubit: &mut Self::Qubit);
 
-    fn z(&mut self, qubit: QubitMut<'_, Self>);
+    fn z(&mut self, qubit: &mut Self::Qubit);
 }

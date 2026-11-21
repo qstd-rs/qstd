@@ -1,0 +1,11 @@
+[package]
+name = "qstd-index"
+version.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+description = "Index types for qstd."
+readme = "README.md"
+documentation = "https://docs.rs/qstd-index"
+repository.workspace = true
+license.workspace = true

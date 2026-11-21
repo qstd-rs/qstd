@@ -13,23 +13,23 @@ use crate::{
 pub trait Measure: Machine {
     fn measure(&mut self, qubit: &mut Self::Qubit) -> Self::Bit;
 
-    fn measure_into(&mut self, qubit: &mut Self::Qubit, bit: &mut Self::Bit) {
+    fn measure_into(&mut self, bit: &mut Self::Bit, qubit: &mut Self::Qubit) {
         *bit = self.measure(qubit);
     }
 
-    fn measure_n<const N: Size>(
+    fn measure_all<const N: Size>(
         &mut self,
         register: &mut Register<Self, N>,
     ) -> Measurements<Self, N> {
         register.measure_with(|qubit| self.measure(qubit))
     }
 
-    fn measure_into_n<const N: Size>(
+    fn measure_all_into<const N: Size>(
         &mut self,
-        register: &mut Register<Self, N>,
         measurements: &mut Measurements<Self, N>,
+        register: &mut Register<Self, N>,
     ) {
-        *measurements = self.measure_n(register);
+        *measurements = self.measure_all(register);
     }
 
     #[cfg(any(feature = "std", feature = "alloc"))]
