@@ -8,7 +8,7 @@ use qstd_core::{
     strictness::{DefaultStrictness, Strictness},
 };
 use qstd_num::{
-    complex::{Complex, one},
+    complex::{Complex, complex_one},
     float::{DefaultFloat, Float},
     random::{Random, Sample},
 };
@@ -49,7 +49,7 @@ impl<R: Random<F>, B: Brand, F: Float, S: Strictness, A: Allocator> StateVec<R, 
         let mut amplitudes = Vec::with_capacity_in(1 << capacity, allocator);
         let positions = Vec::with_capacity(capacity);
 
-        amplitudes.push(one());
+        amplitudes.push(complex_one());
 
         Self {
             amplitudes,

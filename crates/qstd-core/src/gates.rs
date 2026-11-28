@@ -60,10 +60,6 @@ macro_rules! gates {
                 " is in [`", stringify!($capability), "`]",
                 " (arity is `", stringify!($arity), "`).",
             )]
-            #[doc = ""] // same here
-            #[doc = "[`Capability`]: Gate::Capability"]
-            #[doc = ""] // and here
-            #[doc = "[`Arity`]: Gate::Arity"]
             #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
             pub struct $name;
 
