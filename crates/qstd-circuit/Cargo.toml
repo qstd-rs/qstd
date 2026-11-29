@@ -1,0 +1,16 @@
+[package]
+name = "qstd-circuit"
+version.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+description = "... (circuit)"
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+
+[dependencies.qstd-core]
+workspace = true
+
+[dependencies.qstd-num]
+workspace = true

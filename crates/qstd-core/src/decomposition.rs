@@ -23,6 +23,7 @@ pub fn sx_dagger<Q: Clifford + ?Sized>(q: &mut Q, qubit: &mut Q::Qubit) {
     q.h(qubit);
 }
 
+#[doc(alias = "controlled_y")]
 pub fn cy<Q: Clifford + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     q.s_dagger(target);
 
@@ -31,6 +32,7 @@ pub fn cy<Q: Clifford + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut 
     q.s(target);
 }
 
+#[doc(alias = "controlled_z")]
 pub fn cz<Q: Clifford + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     q.h(target);
 
@@ -59,8 +61,16 @@ pub fn iswap<Q: Clifford + ?Sized>(q: &mut Q, a: &mut Q::Qubit, b: &mut Q::Qubit
     q.swap(a, b);
 }
 
+pub fn iswap_dagger<Q: Clifford + ?Sized>(q: &mut Q, a: &mut Q::Qubit, b: &mut Q::Qubit) {
+    q.s_dagger(a);
+    q.s_dagger(b);
+    q.cz(a, b);
+    q.swap(a, b);
+}
+
 // CLIFFORD + T
 
+#[doc(alias = "controlled_h")]
 pub fn ch<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     q.s(target);
     q.h(target);
@@ -71,6 +81,7 @@ pub fn ch<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut
     q.s_dagger(target);
 }
 
+#[doc(alias = "controlled_s")]
 pub fn cs<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     q.t(control);
     q.t(target);
@@ -79,6 +90,7 @@ pub fn cs<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut
     q.cx(control, target);
 }
 
+#[doc(alias = "controlled_s_dagger")]
 pub fn cs_dagger<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     q.t_dagger(control);
     q.t_dagger(target);
@@ -87,7 +99,21 @@ pub fn cs_dagger<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, targe
     q.cx(control, target);
 }
 
-#[doc(alias = "fredkin")]
+#[doc(alias = "controlled_sqrt_x")]
+pub fn csx<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
+    q.h(target);
+    q.cs(control, target);
+    q.h(target);
+}
+
+#[doc(alias = "controlled_sqrt_x_dagger")]
+pub fn csx_dagger<Q: CliffordT + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
+    q.h(target);
+    q.cs_dagger(control, target);
+    q.h(target);
+}
+
+#[doc(alias = "fredkin", alias = "controlled_swap")]
 pub fn cswap<Q: CliffordT + ?Sized>(
     q: &mut Q,
     c: &mut Q::Qubit,
@@ -118,7 +144,7 @@ pub fn ccx<Q: CliffordT + ?Sized>(q: &mut Q, c: &mut Q::Qubit, d: &mut Q::Qubit,
     q.cx(c, d);
 }
 
-#[doc(alias = "slide")]
+#[doc(alias = "controlled_iswap")]
 pub fn ciswap<Q: CliffordT + ?Sized>(
     q: &mut Q,
     c: &mut Q::Qubit,
@@ -151,10 +177,11 @@ pub fn u<Q: Rotations + ?Sized>(
     qubit: &mut Q::Qubit,
 ) {
     q.p(lambda, qubit);
-    q.ry(theta, qubit);
+    q.r_y(theta, qubit);
     q.p(phi, qubit);
 }
 
+#[doc(alias = "controlled_p")]
 pub fn cp<Q: Rotations + ?Sized>(
     q: &mut Q,
     phi: Angle<Q>,
@@ -171,7 +198,8 @@ pub fn cp<Q: Rotations + ?Sized>(
 }
 
 /// Not to be confused with what you do when a decomposition is only correct up to global phase.
-pub fn cry<Q: Rotations + ?Sized>(
+#[doc(alias = "controlled_ry")]
+pub fn cr_y<Q: Rotations + ?Sized>(
     q: &mut Q,
     theta: Angle<Q>,
     control: &mut Q::Qubit,
@@ -179,24 +207,46 @@ pub fn cry<Q: Rotations + ?Sized>(
 ) {
     let half = theta.half();
 
-    q.ry(half, target);
+    q.r_y(half, target);
     q.cx(control, target);
-    q.ry(-half, target);
+    q.r_y(-half, target);
     q.cx(control, target);
 }
 
+#[doc(alias = "controlled_t")]
 pub fn ct<Q: Rotations + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     q.cp(frac_pi_4(), control, target);
 }
 
+#[doc(alias = "controlled_t_dagger")]
 pub fn ct_dagger<Q: Rotations + ?Sized>(q: &mut Q, control: &mut Q::Qubit, target: &mut Q::Qubit) {
     let angle: Angle<Q> = frac_pi_4();
 
     q.cp(-angle, control, target);
 }
 
-// HELPERS
+#[doc(alias = "controlled_sqrt_iswap")]
+pub fn csiswap<Q: Rotations + ?Sized>(
+    q: &mut Q,
+    c: &mut Q::Qubit,
+    a: &mut Q::Qubit,
+    b: &mut Q::Qubit,
+) {
+    csiswap_with(q, c, a, b, Forward);
+}
 
+#[doc(alias = "controlled_sqrt_iswap_dagger")]
+pub fn csiswap_dagger<Q: Rotations + ?Sized>(
+    q: &mut Q,
+    c: &mut Q::Qubit,
+    a: &mut Q::Qubit,
+    b: &mut Q::Qubit,
+) {
+    csiswap_with(q, c, a, b, Inverse);
+}
+
+// HELPERS
+#[doc(alias = "sqrt_iswap_with")]
 fn siswap_with<Q: CliffordT + ?Sized>(
     q: &mut Q,
     a: &mut Q::Qubit,
@@ -220,6 +270,40 @@ fn siswap_with<Q: CliffordT + ?Sized>(
             q.t_dagger(a);
             q.h(a);
             q.t(b);
+        }
+    }
+
+    q.cx(a, b);
+
+    q.sx_dagger(a);
+    q.sx(b);
+}
+
+#[doc(alias = "controlled_sqrt_iswap_with")]
+fn csiswap_with<Q: Rotations + ?Sized>(
+    q: &mut Q,
+    c: &mut Q::Qubit,
+    a: &mut Q::Qubit,
+    b: &mut Q::Qubit,
+    direction: Direction,
+) {
+    q.sx(a);
+    q.sx_dagger(b);
+
+    q.cx(a, b);
+
+    q.h(a);
+
+    match direction {
+        Forward => {
+            q.ct_dagger(c, a);
+            q.h(a);
+            q.ct(c, b);
+        }
+        Inverse => {
+            q.ct(c, a);
+            q.h(a);
+            q.ct_dagger(c, b);
         }
     }
 

@@ -185,8 +185,8 @@ impl<Q: Rotations + ?Sized> Rotations for Decomposed<Q> {
         self.machine_mut().p(phi, qubit);
     }
 
-    fn ry(&mut self, theta: Angle<Self>, qubit: &mut Self::Qubit) {
-        self.machine_mut().ry(theta, qubit);
+    fn r_y(&mut self, theta: Angle<Self>, qubit: &mut Self::Qubit) {
+        self.machine_mut().r_y(theta, qubit);
     }
 }
 

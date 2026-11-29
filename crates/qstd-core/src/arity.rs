@@ -1,6 +1,6 @@
 use core::marker::PhantomData;
 
-use crate::aliases::{MutRefArray, Size};
+use crate::aliases::{Array, Size};
 
 mod sealed {
     pub trait Sealed {}
@@ -11,13 +11,13 @@ pub struct Qubits<const N: Size> {
 }
 
 pub trait Arity: sealed::Sealed {
-    type Inputs<'q, Q: 'q>;
+    type Array<Q>;
 }
 
 impl<const N: Size> sealed::Sealed for Qubits<N> {}
 
 impl<const N: Size> Arity for Qubits<N> {
-    type Inputs<'q, Q: 'q> = MutRefArray<'q, Q, N>;
+    type Array<Q> = Array<Q, N>;
 }
 
 pub struct Split<C: Arity, T: Arity> {
@@ -28,5 +28,7 @@ pub struct Split<C: Arity, T: Arity> {
 impl<C: Arity, T: Arity> sealed::Sealed for Split<C, T> {}
 
 impl<C: Arity, T: Arity> Arity for Split<C, T> {
-    type Inputs<'q, Q: 'q> = (C::Inputs<'q, Q>, T::Inputs<'q, Q>);
+    type Array<Q> = (C::Array<Q>, T::Array<Q>);
 }
+
+pub type Inputs<'q, A, Q> = <A as Arity>::Array<&'q mut Q>;

@@ -3,14 +3,18 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
+pub mod adjoints;
 pub mod aliases;
 pub mod allocate;
 pub mod arity;
 pub mod arrays;
 pub mod bits;
+pub mod branches;
 pub mod capabilities;
 pub mod clifford;
 pub mod clifford_t;
+pub mod conditional;
+pub mod controls;
 pub mod decomposed;
 pub mod decomposition;
 pub mod direction;
