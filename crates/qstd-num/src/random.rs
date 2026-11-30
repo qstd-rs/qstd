@@ -29,6 +29,8 @@ trait_aliases! {
     pub trait Seed = Clone + Default + AsRef<[u8]> + AsMut<[u8]>;
 }
 
+pub type SeedOf<S> = <S as Seeded>::Seed;
+
 pub trait Seeded: Sized {
     type Seed: Seed;
 

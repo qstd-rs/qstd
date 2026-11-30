@@ -4,7 +4,8 @@ use std::{
 };
 
 use qstd_brand::{
-    generative::{Guard, Id},
+    brands::Brand,
+    generative::{Guard, Id, with_guard},
     runtime::{RuntimeId, runtime_id},
 };
 use qstd_core::{
@@ -16,8 +17,8 @@ use qstd_num::{
     random::{ENTROPY, EntropyRandom, Random, SimpleSeed},
 };
 
-// #[cfg(feature = "rand")]
-// use qstd_num::random::DefaultRandom;
+#[cfg(feature = "rand")]
+use qstd_num::random::{DefaultRandom, SeedOf};
 
 use crate::vec::StateVec;
 
@@ -40,9 +41,9 @@ pub type InitialOptions = StateOptions<UnsetRandom, DefaultFloat, DefaultStrictn
 
 pub const INITIAL_CAPACITY: Size = 0;
 
-impl<R, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, A> {
-    pub const fn initial() -> InitialOptions {
-        InitialOptions {
+impl InitialOptions {
+    pub const fn initial() -> Self {
+        Self {
             random: UnsetRandom,
             strictness: DefaultStrictness::new(),
             allocator: Global,
@@ -50,7 +51,28 @@ impl<R, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, A> {
             float: PhantomData,
         }
     }
+}
 
+#[cfg(feature = "rand")]
+impl<R, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, A> {
+    #[cfg(feature = "entropy")]
+    pub fn default_entropy(self) -> StateOptions<DefaultRandom, F, S, A> {
+        self.entropy()
+    }
+
+    pub fn default_seeded(
+        self,
+        seed: SeedOf<DefaultRandom>,
+    ) -> StateOptions<DefaultRandom, F, S, A> {
+        self.seeded(seed)
+    }
+
+    pub fn default_simple_seeded(self, simple: SimpleSeed) -> StateOptions<DefaultRandom, F, S, A> {
+        self.simple_seeded(simple)
+    }
+}
+
+impl<R, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, A> {
     pub fn random<T>(self, random: T) -> StateOptions<T, F, S, A> {
         StateOptions {
             random,
@@ -143,9 +165,7 @@ impl<R, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, A> {
 }
 
 impl<R: Random<F>, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, A> {
-    pub fn runtime(self) -> StateVec<R, RuntimeId, F, S, A> {
-        let brand = runtime_id();
-
+    pub(crate) fn branded<B: Brand>(self, brand: B) -> StateVec<R, B, F, S, A> {
         StateVec::construct(
             self.random,
             brand,
@@ -154,16 +174,26 @@ impl<R: Random<F>, F: Float, S: Strictness, A: Allocator> StateOptions<R, F, S, 
             self.capacity,
         )
     }
+    pub fn runtime(self) -> StateVec<R, RuntimeId, F, S, A> {
+        let brand = runtime_id();
 
-    pub fn guarded(self, guard: Guard<'_>) -> StateVec<R, Id<'_>, F, S, A> {
+        self.branded(brand)
+    }
+
+    pub fn generative(self, guard: Guard<'_>) -> StateVec<R, Id<'_>, F, S, A> {
         let brand = guard.id();
 
-        StateVec::construct(
-            self.random,
-            brand,
-            self.strictness,
-            self.allocator,
-            self.capacity,
-        )
+        self.branded(brand)
+    }
+
+    pub fn guarded<G, H>(self, function: G) -> H
+    where
+        G: for<'id> FnOnce(StateVec<R, Id<'id>, F, S, A>) -> H,
+    {
+        with_guard(|guard| {
+            let state = self.generative(guard);
+
+            function(state)
+        })
     }
 }

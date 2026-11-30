@@ -24,11 +24,15 @@ pub struct Decomposed<Q: ?Sized> {
 
 impl<Q: ?Sized> Decomposed<Q> {
     pub const fn from_ref(machine: &Q) -> &Self {
-        unsafe { (ptr::from_ref(machine) as *const Self).as_ref_unchecked() }
+        let pointer = ptr::from_ref(machine) as *const Self;
+
+        unsafe { pointer.as_ref_unchecked() }
     }
 
-    pub const fn from_mut(machine: &mut Q) -> &Self {
-        unsafe { (ptr::from_mut(machine) as *mut Self).as_mut_unchecked() }
+    pub const fn from_mut(machine: &mut Q) -> &mut Self {
+        let pointer = ptr::from_mut(machine) as *mut Self;
+
+        unsafe { pointer.as_mut_unchecked() }
     }
 
     pub const fn machine(&self) -> &Q {

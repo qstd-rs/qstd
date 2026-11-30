@@ -1,6 +1,6 @@
 use core::{
     fmt,
-    ops::{Add, Sub},
+    ops::{Add, Mul, Neg, Sub},
 };
 
 use crate::{
@@ -161,5 +161,40 @@ impl<F: Float> Sub for Complex<F> {
         let (c, d) = other.get();
 
         Self::Output::new(a - c, b - d)
+    }
+}
+
+impl<F: Float> Mul for Complex<F> {
+    type Output = Self;
+
+    fn mul(self, other: Self) -> Self::Output {
+        let (a, b) = self.get();
+        let (c, d) = other.get();
+
+        Self::Output::new(a * c - b * d, a * d + b * c)
+    }
+}
+
+impl<F: Float> Neg for Complex<F> {
+    type Output = Self;
+
+    fn neg(self) -> Self::Output {
+        let (re, im) = self.get();
+
+        Self::Output::new(-re, -im)
+    }
+}
+
+impl<F: Float> Complex<F> {
+    pub fn times_i(self) -> Self {
+        let (re, im) = self.get();
+
+        Self::new(-im, re)
+    }
+
+    pub fn times_minus_i(self) -> Self {
+        let (re, im) = self.get();
+
+        Self::new(im, -re)
     }
 }

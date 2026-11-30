@@ -1,4 +1,4 @@
-use std::{fmt, thread::panicking};
+use std::{fmt, mem::replace, thread::panicking};
 
 use qstd_brand::brands::{Brand, Branded, DefaultBrand};
 
@@ -64,5 +64,13 @@ impl<B: Brand> Qubit<B> {
 
     pub const fn index(&self) -> Index {
         self.index
+    }
+
+    pub(crate) const fn index_mut(&mut self) -> &mut Index {
+        &mut self.index
+    }
+
+    pub(crate) const fn set_released(&mut self) -> Index {
+        replace(self.index_mut(), Index::Released)
     }
 }

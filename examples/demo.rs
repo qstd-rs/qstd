@@ -1,8 +1,10 @@
-use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
+use std::{thread::sleep, time::Duration};
+
+use indicatif::{MultiProgress, ProgressBar, ProgressFinish::Abandon, ProgressStyle};
 
 use qstd::prelude::*;
 
-fn bell<Q: Quantum + Clifford>(q: &mut Q) -> (Q::Bit, Q::Bit) {
+fn bell<Q: Quantum + Clifford + ?Sized>(q: &mut Q) -> (Q::Bit, Q::Bit) {
     let (mut q_0, mut q_1) = (q.qubit(), q.qubit());
 
     q.h(&mut q_0);
@@ -15,16 +17,23 @@ fn combine(a: bool, b: bool) -> usize {
     (a as usize) << 1 | (b as usize)
 }
 
-const SEED: u64 = 13;
+const SEED: u64 = 139613;
+const QUBITS: usize = 2;
 const SHOTS: u64 = 10_000;
 const ONE: u64 = 1;
 
+const PERIOD: Duration = Duration::from_micros(100);
+
 const VALID: &str = "template is valid";
 
-const TEMPLATE: &str = "{prefix} {bar:50.magenta} {percent:>3}%";
-const PROGRESS: &str = "#> ";
+const TEMPLATE: &str = "{prefix} {bar:32} {percent:>3}% [{pos}]";
+const PROGRESS: &str = "█▉▊▋▌▍▎▏ ";
+
+const BELL: &str = "[bell demonstration]";
 
 fn main() {
+    println!("{BELL}");
+
     let multi = MultiProgress::new();
 
     let style = ProgressStyle::with_template(TEMPLATE)
@@ -34,13 +43,14 @@ fn main() {
     let bars: Vec<_> = ["00", "01", "10", "11"]
         .into_iter()
         .map(|label| {
-            let new = ProgressBar::new(SHOTS);
+            let new = ProgressBar::new(SHOTS)
+                .with_style(style.clone())
+                .with_prefix(label)
+                .with_finish(Abandon);
 
             let bar = multi.add(new);
 
-            bar.set_prefix(label);
-
-            bar.set_style(style.clone());
+            bar.tick();
 
             bar
         })
@@ -48,12 +58,12 @@ fn main() {
 
     guard!(guard);
 
-    let state = StateOptions::initial()
-        .simple_seeded::<DefaultRandom>(13)
+    let mut state = StateOptions::initial()
+        .default_simple_seeded(SEED)
         .strict()
         .global()
-        .capacity(2)
-        .guarded(guard);
+        .capacity(QUBITS)
+        .generative(guard);
 
     for _ in 0..SHOTS {
         let (m_0, m_1) = bell(&mut state);
@@ -61,5 +71,9 @@ fn main() {
         let bar = combine(m_0, m_1);
 
         bars[bar].inc(ONE);
+
+        sleep(PERIOD);
     }
+
+    bars.iter().for_each(|reference| reference.abandon());
 }
