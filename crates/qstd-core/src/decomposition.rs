@@ -262,14 +262,14 @@ fn siswap_with<Q: CliffordT + ?Sized>(
 
     match direction {
         Forward => {
-            q.t(a);
-            q.h(a);
-            q.t_dagger(b);
-        }
-        Inverse => {
             q.t_dagger(a);
             q.h(a);
             q.t(b);
+        }
+        Inverse => {
+            q.t(a);
+            q.h(a);
+            q.t_dagger(b);
         }
     }
 
