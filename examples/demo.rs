@@ -22,7 +22,7 @@ const QUBITS: usize = 2;
 const SHOTS: u64 = 10_000;
 const ONE: u64 = 1;
 
-const PERIOD: Duration = Duration::from_micros(100);
+const PERIOD: Duration = Duration::from_micros(250);
 
 const VALID: &str = "template is valid";
 

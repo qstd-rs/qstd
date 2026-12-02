@@ -93,7 +93,13 @@ workspace = true
 features = ["unicode-width"]
 
 [features]
-default = ["std", "rand", "state"]
-std = ["qstd-num/std", "qstd-core/std"]
-rand = ["qstd-num/rand", "qstd-state?/rand"]
+# default features
+default = ["std", "state", "rand", "entropy"]
+# enables state vector simulation
 state = ["dep:qstd-state"]
+# enables standard library
+std = ["qstd-num/std", "qstd-core/std"]
+# enables random number generation
+rand = ["qstd-num/rand", "qstd-state?/rand"]
+# enables entropy source for `rand` feature
+entropy = ["qstd-num/entropy", "qstd-state?/entropy"]
